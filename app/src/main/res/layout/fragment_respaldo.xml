@@ -29,46 +29,58 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="@string/respaldo_intro"
+            android:text="@string/respaldo_explicacion"
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
-        <TextView
-            style="@style/Organizador.Etiqueta"
-            android:layout_marginTop="24dp"
-            android:text="@string/plataforma" />
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/grupo_plataforma"
+        <!-- Destinos posibles: los ofrece el selector de archivos del sistema -->
+        <com.google.android.material.card.MaterialCardView
+            style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:checkedButton="@id/plataforma_drive"
-            app:selectionRequired="true"
-            app:singleSelection="true">
+            android:layout_marginTop="24dp">
 
-            <Button
-                android:id="@+id/plataforma_drive"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="64dp"
-                android:layout_weight="1"
-                android:text="@string/google_drive"
-                app:icon="@drawable/ic_cloud" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-            <Button
-                android:id="@+id/plataforma_dropbox"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="64dp"
-                android:layout_weight="1"
-                android:text="@string/dropbox"
-                app:icon="@drawable/ic_cloud" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/respaldo_destinos"
+                    android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                <TextView
+                    style="@style/Organizador.Dato"
+                    android:text="@string/google_drive"
+                    app:drawableStartCompat="@drawable/ic_cloud" />
+
+                <TextView
+                    style="@style/Organizador.Dato"
+                    android:text="@string/dropbox"
+                    app:drawableStartCompat="@drawable/ic_cloud" />
+
+                <TextView
+                    style="@style/Organizador.Dato"
+                    android:text="@string/respaldo_destino_telefono"
+                    app:drawableStartCompat="@drawable/ic_smartphone" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/respaldo_destinos_nota"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -83,9 +95,18 @@
                     android:textAppearance="?attr/textAppearanceTitleSmall" />
 
                 <TextView
+                    android:id="@+id/ultimo_respaldo"
                     style="@style/Organizador.Dato"
-                    app:drawableStartCompat="@drawable/ic_history"
-                    android:text="@string/respaldo_ultimo_ejemplo" />
+                    android:text="@string/respaldo_sin_respaldos"
+                    app:drawableStartCompat="@drawable/ic_history" />
+
+                <TextView
+                    android:id="@+id/ultimo_nombre"
+                    style="@style/Organizador.Dato"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_notes"
+                    tools:text="organizador_respaldo_2026-12-03_0905.db"
+                    tools:visibility="visible" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -108,28 +129,38 @@
                     android:textAppearance="?attr/textAppearanceTitleSmall" />
 
                 <TextView
+                    android:id="@+id/contenido_eventos"
                     style="@style/Organizador.Dato"
                     app:drawableStartCompat="@drawable/ic_calendar"
-                    android:text="@string/respaldo_contenido_eventos" />
+                    tools:text="7 eventos" />
 
                 <TextView
+                    android:id="@+id/contenido_tipos"
                     style="@style/Organizador.Dato"
                     app:drawableStartCompat="@drawable/ic_label"
-                    android:text="@string/respaldo_contenido_tipos" />
+                    tools:text="5 tipos de evento" />
 
                 <TextView
                     style="@style/Organizador.Dato"
-                    app:drawableStartCompat="@drawable/ic_notifications"
-                    android:text="@string/respaldo_contenido_config" />
+                    android:text="@string/respaldo_contenido_recordatorios"
+                    app:drawableStartCompat="@drawable/ic_notifications" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progreso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/boton_respaldar"
             style="@style/Widget.Material3.Button.Icon"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
             android:text="@string/realizar_respaldo"
             app:icon="@drawable/ic_cloud_upload" />
 
@@ -138,7 +169,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="@string/respaldo_nota"
+            android:text="@string/respaldo_nota_historial"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>

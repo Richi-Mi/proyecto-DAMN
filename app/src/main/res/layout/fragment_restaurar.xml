@@ -33,36 +33,13 @@
             android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <TextView
-            style="@style/Organizador.Etiqueta"
-            android:layout_marginTop="24dp"
-            android:text="@string/plataforma" />
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/grupo_plataforma"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:checkedButton="@id/plataforma_drive"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <Button
-                android:id="@+id/plataforma_drive"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="64dp"
-                android:layout_weight="1"
-                android:text="@string/google_drive"
-                app:icon="@drawable/ic_cloud" />
-
-            <Button
-                android:id="@+id/plataforma_dropbox"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="64dp"
-                android:layout_weight="1"
-                android:text="@string/dropbox"
-                app:icon="@drawable/ic_cloud" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/restaurar_explicacion"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
             style="@style/Organizador.Etiqueta"
@@ -74,15 +51,38 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/lista_respaldos"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:itemCount="3"
-                tools:listitem="@layout/item_respaldo" />
+                android:orientation="vertical">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/lista_respaldos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="3"
+                    tools:listitem="@layout/item_respaldo" />
+
+                <TextView
+                    android:id="@+id/vacio"
+                    style="@style/Organizador.SeccionVacia"
+                    android:text="@string/restaurar_vacio"
+                    android:visibility="gone"
+                    app:drawableTopCompat="@drawable/ic_history" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            android:id="@+id/boton_buscar"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="56dp"
+            android:text="@string/restaurar_buscar"
+            app:icon="@drawable/ic_search" />
 
         <!-- Aviso: restaurar reemplaza los datos locales -->
         <com.google.android.material.card.MaterialCardView
@@ -105,12 +105,21 @@
                 app:drawableStartCompat="@drawable/ic_warning" />
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progreso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/boton_restaurar"
             style="@style/Widget.Material3.Button.Icon"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
+            android:enabled="false"
             android:text="@string/restaurar"
             app:icon="@drawable/ic_cloud_download" />
     </LinearLayout>

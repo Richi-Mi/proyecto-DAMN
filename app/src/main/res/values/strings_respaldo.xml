@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Realizar respaldo: copia de la base de datos con el selector de archivos del sistema -->
+    <string name="respaldo_explicacion">Guarda una copia de todos tus eventos. Al tocar el botón se abrirá el selector de archivos para que elijas dónde guardarla.</string>
+    <string name="respaldo_destinos">Dónde se puede guardar</string>
+    <string name="respaldo_destino_telefono">Este teléfono (Descargas u otra carpeta)</string>
+    <string name="respaldo_destinos_nota">Google Drive y Dropbox aparecen en el selector si sus apps están instaladas y con sesión iniciada.</string>
+    <string name="respaldo_sin_respaldos">Aún no hay respaldos</string>
+    <string name="respaldo_resumen">%1$s · %2$s</string>
+    <string name="respaldo_contenido_recordatorios">El recordatorio elegido en cada evento</string>
+    <string name="respaldo_nota_historial">Los respaldos que hagas aquí aparecerán en Restaurar datos.</string>
+    <string name="respaldo_exito">Respaldo guardado: %s</string>
+    <string name="respaldo_no_disponible">No disponible</string>
+    <string name="sin_app_archivos">No hay una app para elegir archivos en este teléfono</string>
+
+    <plurals name="respaldo_num_eventos">
+        <item quantity="one">%d evento</item>
+        <item quantity="many">%d eventos</item>
+        <item quantity="other">%d eventos</item>
+    </plurals>
+    <plurals name="respaldo_num_tipos">
+        <item quantity="one">%d tipo de evento</item>
+        <item quantity="many">%d tipos de evento</item>
+        <item quantity="other">%d tipos de evento</item>
+    </plurals>
+
+    <!-- Restaurar datos -->
+    <string name="restaurar_explicacion">Elige un respaldo hecho en este teléfono o búscalo en Google Drive, Dropbox o el almacenamiento del teléfono.</string>
+    <string name="restaurar_buscar">Buscar respaldo en Drive, Dropbox o el teléfono…</string>
+    <string name="restaurar_vacio">Aún no hay respaldos. Haz uno en Realizar respaldo o búscalo con el botón de abajo.</string>
+    <string name="restaurar_confirmar_titulo">¿Restaurar respaldo?</string>
+    <string name="restaurar_confirmar_mensaje">Se reemplazarán tus eventos actuales (%1$s) por los del respaldo del %3$s (%2$s). Esta acción no se puede deshacer.</string>
+    <string name="restaurar_exito">Datos restaurados: %s</string>
+    <string name="restaurar_encontrado">Respaldo encontrado: %s</string>
+
+    <!-- Errores de respaldo y restauración -->
+    <string name="error_respaldo_crear">No se pudo guardar el respaldo. Revisa que el destino tenga espacio y conexión.</string>
+    <string name="error_respaldo_leer">No se pudo leer el archivo seleccionado.</string>
+    <string name="error_respaldo_invalido">El archivo no es un respaldo del organizador.</string>
+    <string name="error_respaldo_version_nueva">Es un respaldo de una versión más nueva de la app. Actualiza la app para restaurarlo.</string>
+    <string name="error_respaldo_restaurar">No se pudo restaurar el respaldo.</string>
+</resources>

@@ -1,15 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Tipos de evento por defecto: se siembran en la tabla tipos_evento (BaseDatos). -->
     <string-array name="categorias_evento">
-        <item>@string/categoria_reunion</item>
-        <item>@string/categoria_entrega</item>
-        <item>@string/categoria_practica</item>
-        <item>@string/categoria_examen</item>
-        <item>@string/categoria_otro</item>
-    </string-array>
-
-    <string-array name="categorias_filtro">
-        <item>@string/categoria_todas</item>
         <item>@string/categoria_reunion</item>
         <item>@string/categoria_entrega</item>
         <item>@string/categoria_practica</item>

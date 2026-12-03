@@ -18,6 +18,7 @@ import com.richi_mc.proyectodamn.model.Evento
 import com.richi_mc.proyectodamn.ui.adapters.EventoConsultaAdapter
 import com.richi_mc.proyectodamn.ui.elegirFecha
 import com.richi_mc.proyectodamn.ui.enSegundoPlano
+import com.richi_mc.proyectodamn.ui.enSegundoPlanoTipos
 import com.richi_mc.proyectodamn.ui.formatoCorto
 import com.richi_mc.proyectodamn.ui.nombreDeContacto
 import java.text.Normalizer
@@ -76,6 +77,7 @@ class ConsultarFragment : Fragment(R.layout.fragment_consultar) {
 
         if (savedInstanceState == null) llenarFiltrosPorDefecto(binding)
         mostrarFechas(binding)
+        enSegundoPlanoTipos({ tipos() }) { mostrarCategorias(binding, it) }
 
         // Muestra solo los campos del tipo de consulta elegido.
         binding.grupoTipoConsulta.addOnButtonCheckedListener { _, id, marcado ->
@@ -121,6 +123,15 @@ class ConsultarFragment : Fragment(R.layout.fragment_consultar) {
         binding.campoMes.setText(resources.getStringArray(R.array.meses)[hoy.monthValue - 1], false)
         binding.campoAnioMes.setText(hoy.year.toString())
         binding.campoAnio.setText(hoy.year.toString())
+    }
+
+    /** Opciones del filtro: "Todas las categorías" seguida de los tipos de evento guardados. */
+    private fun mostrarCategorias(binding: FragmentConsultarBinding, tipos: List<String>) {
+        val elegida = binding.campoCategoria.text.toString()
+        val opciones = listOf(getString(R.string.categoria_todas)) + tipos
+        binding.campoCategoria.setSimpleItems(opciones.toTypedArray())
+        // Conserva la categoría elegida; false: sin filtrar, para que el menú muestre todas.
+        binding.campoCategoria.setText(elegida.ifBlank { opciones.first() }, false)
     }
 
     private fun mostrarFechas(binding: FragmentConsultarBinding) {

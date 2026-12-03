@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Configuración: administración de tipos de evento -->
+    <string name="error_tipo_vacio">Escribe el nombre del tipo de evento</string>
+    <string name="error_tipo_duplicado">Ya existe un tipo de evento con ese nombre</string>
+    <string name="tipo_agregado">Se agregó «%s»</string>
+    <string name="tipo_eliminado">Se eliminó «%s»</string>
+    <string name="eliminar_tipo_confirmacion">¿Eliminar el tipo «%s»? Los eventos que ya lo usan no se modifican.</string>
+    <string name="error_ultimo_tipo">Debe quedar al menos un tipo de evento</string>
+    <string name="restablecer_tipos_confirmacion">Se borrarán los tipos personalizados y se volverán a crear los tipos por defecto. Los eventos guardados no se modifican.</string>
+    <string name="restablecer">Restablecer</string>
+    <string name="tipos_restablecidos">Se restablecieron los tipos por defecto</string>
+</resources>

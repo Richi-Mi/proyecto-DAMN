@@ -12,12 +12,14 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import com.richi_mc.proyectodamn.R
 import com.richi_mc.proyectodamn.databinding.FragmentAnadirEventoBinding
+import com.richi_mc.proyectodamn.databinding.ItemChipCategoriaBinding
 import com.richi_mc.proyectodamn.model.Estatus
 import com.richi_mc.proyectodamn.model.Evento
 import com.richi_mc.proyectodamn.model.Recordatorio
 import com.richi_mc.proyectodamn.ui.elegirFecha
 import com.richi_mc.proyectodamn.ui.elegirHora
 import com.richi_mc.proyectodamn.ui.enSegundoPlano
+import com.richi_mc.proyectodamn.ui.enSegundoPlanoTipos
 import com.richi_mc.proyectodamn.ui.formato
 import com.richi_mc.proyectodamn.ui.formatoCorto
 import com.richi_mc.proyectodamn.ui.nombreDeContacto
@@ -29,6 +31,9 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
 
     private var fecha: LocalDate? = null
     private var hora: LocalTime? = null
+
+    /** Nombre de la categoría marcada; se conserva al rotar o al volver a esta pantalla. */
+    private var categoria: String? = null
 
     /** Se asigna en onViewCreated; recibe el nombre del contacto elegido. */
     private var alElegirContacto: (String) -> Unit = {}
@@ -46,6 +51,7 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
         } else {
             fecha = savedInstanceState.getString(CLAVE_FECHA)?.let(LocalDate::parse)
             hora = savedInstanceState.getString(CLAVE_HORA)?.let(LocalTime::parse)
+            categoria = savedInstanceState.getString(CLAVE_CATEGORIA)
         }
     }
 
@@ -53,11 +59,17 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
         super.onSaveInstanceState(outState)
         outState.putString(CLAVE_FECHA, fecha?.toString())
         outState.putString(CLAVE_HORA, hora?.toString())
+        outState.putString(CLAVE_CATEGORIA, categoria)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentAnadirEventoBinding.bind(view)
+
+        binding.grupoCategoria.setOnCheckedStateChangeListener { grupo, ids ->
+            categoria = ids.firstOrNull()?.let { grupo.findViewById<Chip>(it)?.text?.toString() }
+        }
+        enSegundoPlanoTipos({ tipos() }) { mostrarCategorias(binding, it) }
 
         // false: sin filtrar, para que el menú siga mostrando los tres estatus.
         if (binding.campoEstatus.text.isNullOrEmpty()) {
@@ -103,6 +115,20 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
         binding.campoDescripcion.doAfterTextChanged { binding.layoutDescripcion.error = null }
 
         binding.botonGuardar.setOnClickListener { guardar(binding) }
+    }
+
+    /** Crea un chip por tipo de evento y marca el elegido antes (o el primero). */
+    private fun mostrarCategorias(binding: FragmentAnadirEventoBinding, tipos: List<String>) {
+        val grupo = binding.grupoCategoria
+        val elegida = tipos.firstOrNull { it == categoria } ?: tipos.firstOrNull()
+        grupo.removeAllViews()
+        for (tipo in tipos) {
+            val chip = ItemChipCategoriaBinding.inflate(layoutInflater, grupo, false).root
+            chip.id = View.generateViewId()
+            chip.text = tipo
+            grupo.addView(chip)
+            if (tipo == elegida) grupo.check(chip.id)
+        }
     }
 
     private fun guardar(binding: FragmentAnadirEventoBinding) {
@@ -158,5 +184,6 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
     private companion object {
         const val CLAVE_FECHA = "fecha"
         const val CLAVE_HORA = "hora"
+        const val CLAVE_CATEGORIA = "categoria"
     }
 }

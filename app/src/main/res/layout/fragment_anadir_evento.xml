@@ -18,49 +18,13 @@
             android:layout_marginTop="0dp"
             android:text="@string/campo_categoria" />
 
+        <!-- Los chips se generan desde los tipos de evento guardados (ver Configuración). -->
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/grupo_categoria"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:checkedChip="@id/chip_reunion"
             app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_reunion"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/categoria_reunion" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_entrega"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/categoria_entrega" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_practica"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/categoria_practica" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_examen"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/categoria_examen" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_otro"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/categoria_otro" />
-        </com.google.android.material.chip.ChipGroup>
+            app:singleSelection="true" />
 
         <!-- Fecha y hora: abrirán DatePickerDialog y TimePickerDialog -->
         <LinearLayout

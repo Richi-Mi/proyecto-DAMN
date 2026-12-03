@@ -71,6 +71,7 @@
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layout_fecha"
                 style="?attr/textInputOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -86,6 +87,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layout_hora"
                 style="?attr/textInputOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -103,6 +105,7 @@
 
         <!-- Descripción -->
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layout_descripcion"
             style="?attr/textInputOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -140,7 +143,7 @@
                 app:simpleItems="@array/estatus_evento" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Ubicación: se elegirá desde un mapa -->
+        <!-- Ubicación: por ahora se escribe; después se elegirá desde un mapa -->
         <com.google.android.material.textfield.TextInputLayout
             style="?attr/textInputOutlinedStyle"
             android:layout_width="match_parent"
@@ -152,7 +155,9 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/campo_ubicacion"
-                style="@style/Organizador.CampoSelector"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPostalAddress|textMultiLine|textCapSentences"
                 android:maxLines="3" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -165,7 +170,7 @@
             android:text="@string/seleccionar_en_mapa"
             app:icon="@drawable/ic_map" />
 
-        <!-- Contacto: se elegirá de la agenda del celular -->
+        <!-- Contacto: se elige de la agenda del celular -->
         <com.google.android.material.textfield.TextInputLayout
             style="?attr/textInputOutlinedStyle"
             android:layout_width="match_parent"

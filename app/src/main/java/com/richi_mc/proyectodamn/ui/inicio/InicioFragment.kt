@@ -6,9 +6,10 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.richi_mc.proyectodamn.R
 import com.richi_mc.proyectodamn.databinding.FragmentInicioBinding
-import com.richi_mc.proyectodamn.model.DatosEjemplo
 import com.richi_mc.proyectodamn.ui.adapters.EventoAdapter
+import com.richi_mc.proyectodamn.ui.enSegundoPlano
 import com.richi_mc.proyectodamn.ui.formatoLargo
+import com.richi_mc.proyectodamn.ui.mostrarDetalleEvento
 import java.time.LocalDate
 
 class InicioFragment : Fragment(R.layout.fragment_inicio) {
@@ -18,14 +19,30 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
         val binding = FragmentInicioBinding.bind(view)
 
         val hoy = LocalDate.now()
+        val primerDia = hoy.plusDays(1)
+        val ultimoDia = hoy.plusDays(DIAS_PROXIMOS)
+        binding.fechaHoy.text = hoy.formatoLargo()
         binding.rango.text = getString(
             R.string.inicio_rango,
-            hoy.formatoLargo().lowercase(),
-            hoy.plusDays(4).formatoLargo().lowercase(),
+            primerDia.formatoLargo().lowercase(),
+            ultimoDia.formatoLargo().lowercase(),
         )
 
-        val eventos = DatosEjemplo.eventosProximos()
-        binding.listaEventos.adapter = EventoAdapter().apply { submitList(eventos) }
-        binding.vacio.isVisible = eventos.isEmpty()
+        val adapterHoy = EventoAdapter(alTocar = ::mostrarDetalleEvento)
+        val adapterProximos = EventoAdapter(alTocar = ::mostrarDetalleEvento)
+        binding.listaHoy.adapter = adapterHoy
+        binding.listaProximos.adapter = adapterProximos
+
+        enSegundoPlano({ eventosDelDia(hoy) to eventosEntre(primerDia, ultimoDia) }) { (deHoy, proximos) ->
+            adapterHoy.submitList(deHoy)
+            adapterProximos.submitList(proximos)
+            binding.vacioHoy.isVisible = deHoy.isEmpty()
+            binding.vacioProximos.isVisible = proximos.isEmpty()
+        }
+    }
+
+    private companion object {
+        /** Hoy más estos días forman los "próximos 5 días" del enunciado. */
+        const val DIAS_PROXIMOS = 4L
     }
 }

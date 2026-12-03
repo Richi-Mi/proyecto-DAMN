@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Single-module Android app (`:app`) for the ESCOM "Desarrollo de Aplicaciones Móviles Nativas" final project: an event organizer ("Organizador de Eventos"). Package / applicationId is `com.richi_mc.proyectodamn`. Not yet a git repository. UI text, identifiers and comments are in Spanish — keep new code consistent with that.
 
-Current stage: **UI only**. All screens exist as XML layouts with navigation and hardcoded sample data (`model/DatosEjemplo.kt`, dates relative to today). There is no persistence yet (spec allows SQLite or MySQL), and pickers, maps, contacts, Drive/Dropbox, and notifications are not wired — their buttons/fields are placeholders. `res/layout/notification_evento.xml` is a ready-made RemoteViews layout for the future notification.
+Current stage: **second delivery**. Events persist locally in SQLite (`data/BaseDatos.kt` = `SQLiteOpenHelper`, `data/EventoRepositorio.kt` = singleton with blocking CRUD/queries; dates stored ISO `yyyy-MM-dd`, times `HH:mm`, enums by `name`). Inicio shows two sections (today / next 4 days), Añadir saves events with date/time pickers and the system contact picker (`ActivityResultContracts.PickContact`, no `READ_CONTACTS` permission needed), Consultar runs day/range/month/year queries with category filter, text search, update and delete, and Calendario reads from the DB. Still placeholders: map (location is typed by hand), notifications, Drive/Dropbox backup/restore (`model/DatosEjemplo.kt` only holds sample backups now), and Configuración's event types. `res/layout/notification_evento.xml` is a ready-made RemoteViews layout for the future notification.
+
+Fragments touch the DB only through `Fragment.enSegundoPlano({ repoCall() }) { result -> ... }` in `ui/Dialogos.kt` (runs on `Dispatchers.IO`, delivers on the view lifecycle). The same file has the shared date/time pickers, contact-name lookup and the event detail bottom sheet.
 
 ## Commands
 

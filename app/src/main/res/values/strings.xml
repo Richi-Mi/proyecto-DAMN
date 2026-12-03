@@ -47,11 +47,14 @@
     <string name="evento_recordatorio">Recordatorio: %s</string>
     <string name="editar_evento">Modificar evento</string>
     <string name="ver_mapa">Ver mapa</string>
+    <string name="sin_dato">Sin especificar</string>
 
     <!-- Inicio -->
-    <string name="inicio_titulo">Eventos de los próximos 5 días</string>
+    <string name="inicio_hoy_titulo">Eventos de hoy</string>
+    <string name="inicio_hoy_vacio">No tienes eventos hoy</string>
+    <string name="inicio_proximos_titulo">Próximos eventos</string>
     <string name="inicio_rango">Del %1$s al %2$s</string>
-    <string name="inicio_vacio">No tienes eventos en los próximos días</string>
+    <string name="inicio_proximos_vacio">No tienes eventos en los próximos días</string>
 
     <!-- Añadir evento -->
     <string name="campo_categoria">Categoría</string>
@@ -65,11 +68,18 @@
     <string name="placeholder_fecha">dd/mm/aaaa</string>
     <string name="placeholder_hora">--:-- --</string>
     <string name="ayuda_descripcion">Una breve descripción del evento</string>
-    <string name="ayuda_ubicacion">Se mostrará la dirección completa del lugar elegido en el mapa</string>
+    <string name="ayuda_ubicacion">Escribe la dirección del lugar (el mapa estará disponible pronto)</string>
     <string name="ayuda_contacto">Se elige de la lista de contactos del celular</string>
     <string name="seleccionar_en_mapa">Seleccionar en el mapa</string>
     <string name="elegir_contacto">Elegir de mis contactos</string>
     <string name="guardar">Guardar evento</string>
+    <string name="mapa_proximamente">La selección en el mapa estará disponible pronto</string>
+    <string name="sin_app_contactos">No se encontró una app de contactos</string>
+    <string name="error_descripcion">Escribe una descripción</string>
+    <string name="error_fecha">Elige la fecha</string>
+    <string name="error_hora">Elige la hora</string>
+    <string name="evento_guardado">Evento guardado</string>
+    <string name="error_guardar">No se pudo guardar el evento</string>
 
     <!-- Consultar y modificar -->
     <string name="consultar_titulo">Consultar y modificar</string>
@@ -96,6 +106,14 @@
     <string name="actualizar">Actualizar</string>
     <string name="cancelar">Cancelar</string>
     <string name="eliminar_evento">Eliminar evento</string>
+    <string name="eliminar_confirmacion">¿Eliminar «%s»? Esta acción no se puede deshacer.</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="evento_actualizado">Evento actualizado</string>
+    <string name="evento_eliminado">Evento eliminado</string>
+    <string name="error_rango">La fecha inicial debe ser anterior o igual a la final</string>
+    <string name="error_anio">Escribe un año válido (4 dígitos)</string>
+    <string name="error_mes">Elige un mes</string>
+    <string name="consulta_vacia">No hay eventos que coincidan con la consulta</string>
 
     <!-- Calendario -->
     <string name="calendario_eventos_del_dia">Eventos del %s</string>

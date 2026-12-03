@@ -1,56 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     tools:context=".ui.inicio.InicioFragment">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="16dp"
-        android:text="@string/inicio_titulo"
-        android:textAppearance="?attr/textAppearanceTitleLarge" />
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
 
-    <TextView
-        android:id="@+id/rango"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="8dp"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="Del lunes 27 de octubre al viernes 31 de octubre" />
+        <!-- Sección: eventos de hoy -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:text="@string/inicio_hoy_titulo"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        <TextView
+            android:id="@+id/fecha_hoy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Lunes 27 de octubre" />
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/lista_eventos"
+            android:id="@+id/lista_hoy"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="8dp"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:itemCount="4"
+            tools:itemCount="2"
             tools:listitem="@layout/item_evento" />
 
         <TextView
-            android:id="@+id/vacio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:drawablePadding="12dp"
-            app:drawableTint="?attr/colorOutline"
-            android:gravity="center"
-            android:text="@string/inicio_vacio"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:id="@+id/vacio_hoy"
+            style="@style/Organizador.SeccionVacia"
+            android:text="@string/inicio_hoy_vacio"
             android:visibility="gone"
             app:drawableTopCompat="@drawable/ic_calendar" />
-    </FrameLayout>
-</LinearLayout>
+
+        <!-- Sección: próximos eventos -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="24dp"
+            android:text="@string/inicio_proximos_titulo"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <TextView
+            android:id="@+id/rango"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Del martes 28 de octubre al viernes 31 de octubre" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/lista_proximos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="2"
+            tools:listitem="@layout/item_evento" />
+
+        <TextView
+            android:id="@+id/vacio_proximos"
+            style="@style/Organizador.SeccionVacia"
+            android:text="@string/inicio_proximos_vacio"
+            android:visibility="gone"
+            app:drawableTopCompat="@drawable/ic_schedule" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

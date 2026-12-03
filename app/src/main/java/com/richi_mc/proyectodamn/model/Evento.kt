@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 data class Evento(
-    val id: Int,
+    val id: Long = 0,
     val categoria: String,
     val fecha: LocalDate,
     val hora: LocalTime,

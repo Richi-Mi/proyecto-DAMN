@@ -1,18 +1,162 @@
 package com.richi_mc.proyectodamn.ui.anadir
 
+import android.content.ActivityNotFoundException
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
 import com.richi_mc.proyectodamn.R
 import com.richi_mc.proyectodamn.databinding.FragmentAnadirEventoBinding
+import com.richi_mc.proyectodamn.model.Estatus
+import com.richi_mc.proyectodamn.model.Evento
+import com.richi_mc.proyectodamn.model.Recordatorio
+import com.richi_mc.proyectodamn.ui.elegirFecha
+import com.richi_mc.proyectodamn.ui.elegirHora
+import com.richi_mc.proyectodamn.ui.enSegundoPlano
+import com.richi_mc.proyectodamn.ui.formato
+import com.richi_mc.proyectodamn.ui.formatoCorto
+import com.richi_mc.proyectodamn.ui.nombreDeContacto
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
+
+    private var fecha: LocalDate? = null
+    private var hora: LocalTime? = null
+
+    /** Se asigna en onViewCreated; recibe el nombre del contacto elegido. */
+    private var alElegirContacto: (String) -> Unit = {}
+
+    // El selector de contactos concede acceso temporal al contacto elegido: no requiere READ_CONTACTS.
+    private val selectorContacto = registerForActivityResult(ActivityResultContracts.PickContact()) { uri ->
+        uri?.let(::nombreDeContacto)?.let { alElegirContacto(it) }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            fecha = LocalDate.now()
+            hora = LocalTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1)
+        } else {
+            fecha = savedInstanceState.getString(CLAVE_FECHA)?.let(LocalDate::parse)
+            hora = savedInstanceState.getString(CLAVE_HORA)?.let(LocalTime::parse)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(CLAVE_FECHA, fecha?.toString())
+        outState.putString(CLAVE_HORA, hora?.toString())
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentAnadirEventoBinding.bind(view)
 
         // false: sin filtrar, para que el menú siga mostrando los tres estatus.
-        binding.campoEstatus.setText(getString(R.string.estatus_pendiente), false)
+        if (binding.campoEstatus.text.isNullOrEmpty()) {
+            binding.campoEstatus.setText(getString(R.string.estatus_pendiente), false)
+        }
+
+        fun mostrarFechaHora() {
+            binding.campoFecha.setText(fecha?.formatoCorto())
+            binding.campoHora.setText(hora?.formato())
+        }
+        mostrarFechaHora()
+
+        binding.campoFecha.setOnClickListener {
+            elegirFecha(fecha) {
+                fecha = it
+                binding.layoutFecha.error = null
+                mostrarFechaHora()
+            }
+        }
+        binding.campoHora.setOnClickListener {
+            elegirHora(hora) {
+                hora = it
+                binding.layoutHora.error = null
+                mostrarFechaHora()
+            }
+        }
+
+        alElegirContacto = { binding.campoContacto.setText(it) }
+        val abrirContactos = View.OnClickListener {
+            try {
+                selectorContacto.launch(null)
+            } catch (_: ActivityNotFoundException) {
+                Snackbar.make(binding.root, R.string.sin_app_contactos, Snackbar.LENGTH_SHORT).show()
+            }
+        }
+        binding.botonContacto.setOnClickListener(abrirContactos)
+        binding.campoContacto.setOnClickListener(abrirContactos)
+
+        binding.botonMapa.setOnClickListener {
+            Snackbar.make(binding.root, R.string.mapa_proximamente, Snackbar.LENGTH_SHORT).show()
+        }
+
+        binding.campoDescripcion.doAfterTextChanged { binding.layoutDescripcion.error = null }
+
+        binding.botonGuardar.setOnClickListener { guardar(binding) }
+    }
+
+    private fun guardar(binding: FragmentAnadirEventoBinding) {
+        val descripcion = binding.campoDescripcion.text?.toString()?.trim().orEmpty()
+        val fechaElegida = fecha
+        val horaElegida = hora
+
+        binding.layoutDescripcion.error =
+            if (descripcion.isEmpty()) getString(R.string.error_descripcion) else null
+        binding.layoutFecha.error = if (fechaElegida == null) getString(R.string.error_fecha) else null
+        binding.layoutHora.error = if (horaElegida == null) getString(R.string.error_hora) else null
+        if (descripcion.isEmpty() || fechaElegida == null || horaElegida == null) return
+
+        val categoria = binding.grupoCategoria.findViewById<Chip>(binding.grupoCategoria.checkedChipId)
+            ?.text?.toString() ?: getString(R.string.categoria_otro)
+
+        val etiquetasEstatus = resources.getStringArray(R.array.estatus_evento)
+        val estatus = Estatus.entries
+            .getOrNull(etiquetasEstatus.indexOf(binding.campoEstatus.text.toString()))
+            ?: Estatus.PENDIENTE
+
+        val recordatorio = when (binding.grupoRecordatorio.checkedRadioButtonId) {
+            R.id.recordatorio_diez_minutos -> Recordatorio.DIEZ_MINUTOS
+            R.id.recordatorio_un_dia -> Recordatorio.UN_DIA
+            R.id.recordatorio_sin -> Recordatorio.SIN_RECORDATORIO
+            else -> Recordatorio.AL_MOMENTO
+        }
+
+        val evento = Evento(
+            categoria = categoria,
+            fecha = fechaElegida,
+            hora = horaElegida,
+            descripcion = descripcion,
+            estatus = estatus,
+            ubicacion = binding.campoUbicacion.text?.toString()?.trim().orEmpty(),
+            contacto = binding.campoContacto.text?.toString()?.trim().orEmpty(),
+            recordatorio = recordatorio,
+        )
+
+        binding.botonGuardar.isEnabled = false
+        enSegundoPlano({ runCatching { insertar(evento) } }) { resultado ->
+            if (resultado.isSuccess) {
+                Toast.makeText(requireContext(), R.string.evento_guardado, Toast.LENGTH_SHORT).show()
+                val nav = findNavController()
+                if (!nav.popBackStack(R.id.inicioFragment, false)) nav.navigate(R.id.inicioFragment)
+            } else {
+                binding.botonGuardar.isEnabled = true
+                Snackbar.make(binding.root, R.string.error_guardar, Snackbar.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private companion object {
+        const val CLAVE_FECHA = "fecha"
+        const val CLAVE_HORA = "hora"
     }
 }

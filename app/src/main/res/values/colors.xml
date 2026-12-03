@@ -45,4 +45,7 @@
     <color name="estatus_realizado_texto">#0F5223</color>
     <color name="estatus_aplazado_fondo">#FFDAD6</color>
     <color name="estatus_aplazado_texto">#8C1D18</color>
+
+    <!-- Marcador del mapa: igual en ambos temas porque los mosaicos de OpenStreetMap siempre son claros. -->
+    <color name="marcador_mapa">#5E4FB8</color>
 </resources>

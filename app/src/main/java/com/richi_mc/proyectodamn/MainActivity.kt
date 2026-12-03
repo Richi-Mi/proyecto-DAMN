@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.forEach
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
@@ -68,6 +69,18 @@ class MainActivity : AppCompatActivity() {
         setupActionBarWithNavController(navController, appBarConfiguration)
         binding.navView.setupWithNavController(navController)
         binding.bottomNav.setupWithNavController(navController)
+
+        // NavigationUI solo marca las pestañas que son destinos de la barra inferior; en las demás
+        // pantallas (Calendario, Respaldo, Configuración...) se quedaba marcada la anterior.
+        navController.addOnDestinationChangedListener { _, destino, _ ->
+            val menu = binding.bottomNav.menu
+            if (menu.findItem(destino.id) == null) {
+                // Con el grupo no exclusivo se pueden desmarcar todas las pestañas.
+                menu.setGroupCheckable(0, true, false)
+                menu.forEach { it.isChecked = false }
+                menu.setGroupCheckable(0, true, true)
+            }
+        }
 
         // "Salir" no es un destino del grafo: cierra la app.
         binding.navView.menu.findItem(R.id.salir).setOnMenuItemClickListener { finish(); true }

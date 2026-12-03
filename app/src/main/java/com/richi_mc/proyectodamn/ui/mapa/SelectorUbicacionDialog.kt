@@ -3,6 +3,7 @@ package com.richi_mc.proyectodamn.ui.mapa
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -96,14 +97,18 @@ class SelectorUbicacionDialog : DialogFragment(R.layout.dialog_selector_ubicacio
         mapa.setTileSource(TileSourceFactory.MAPNIK)
         mapa.setMultiTouchControls(true)
         mapa.isTilesScaledToDpi = true
-        val centro = savedInstanceState
-            ?.takeIf { it.containsKey(CLAVE_CENTRO_LATITUD) }
-            ?.let { GeoPoint(it.getDouble(CLAVE_CENTRO_LATITUD), it.getDouble(CLAVE_CENTRO_LONGITUD)) }
-            ?: punto ?: CENTRO_ESCOM
+        // Si ya hay punto se centra en él (al girar la pantalla el área visible cambia y el
+        // centro anterior podía dejar el marcador fuera); si no, se conserva lo que se estaba viendo.
+        val centro = punto
+            ?: savedInstanceState
+                ?.takeIf { it.containsKey(CLAVE_CENTRO_LATITUD) }
+                ?.let { GeoPoint(it.getDouble(CLAVE_CENTRO_LATITUD), it.getDouble(CLAVE_CENTRO_LONGITUD)) }
+            ?: CENTRO_ESCOM
         mapa.controller.setZoom(savedInstanceState?.getDouble(CLAVE_ZOOM, ZOOM) ?: ZOOM)
         mapa.controller.setCenter(centro)
 
         val marcador = Marker(mapa)
+        marcador.icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marcador_mapa)
         marcador.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
         this.marcador = marcador
 

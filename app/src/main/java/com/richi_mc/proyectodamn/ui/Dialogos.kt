@@ -5,6 +5,7 @@ import android.app.TimePickerDialog
 import android.net.Uri
 import android.provider.ContactsContract
 import android.text.format.DateFormat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -12,6 +13,7 @@ import com.richi_mc.proyectodamn.R
 import com.richi_mc.proyectodamn.data.EventoRepositorio
 import com.richi_mc.proyectodamn.databinding.BottomSheetDetalleEventoBinding
 import com.richi_mc.proyectodamn.model.Evento
+import com.richi_mc.proyectodamn.ui.mapa.verUbicacion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -79,6 +81,8 @@ fun Fragment.mostrarDetalleEvento(evento: Evento) {
     binding.recordatorio.text =
         getString(R.string.evento_recordatorio, getString(evento.recordatorio.etiqueta))
     binding.botonCerrar.setOnClickListener { dialogo.dismiss() }
+    binding.botonMapa.isVisible = evento.ubicacion.isNotBlank()
+    binding.botonMapa.setOnClickListener { verUbicacion(evento) }
     dialogo.setContentView(binding.root)
     dialogo.show()
 }

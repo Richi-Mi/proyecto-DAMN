@@ -11,6 +11,8 @@ import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_ESTATUS
 import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_FECHA
 import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_HORA
 import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_ID
+import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_LATITUD
+import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_LONGITUD
 import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_RECORDATORIO
 import com.richi_mc.proyectodamn.data.BaseDatos.Companion.COL_UBICACION
 import com.richi_mc.proyectodamn.data.BaseDatos.Companion.TABLA_EVENTOS
@@ -95,6 +97,9 @@ class EventoRepositorio private constructor(context: Context) {
         put(COL_UBICACION, ubicacion)
         put(COL_CONTACTO, contacto)
         put(COL_RECORDATORIO, recordatorio.name)
+        // Sin coordenadas (null) se guarda NULL.
+        put(COL_LATITUD, latitud)
+        put(COL_LONGITUD, longitud)
     }
 
     private fun Cursor.aEvento() = Evento(
@@ -107,7 +112,14 @@ class EventoRepositorio private constructor(context: Context) {
         ubicacion = getString(getColumnIndexOrThrow(COL_UBICACION)),
         contacto = getString(getColumnIndexOrThrow(COL_CONTACTO)),
         recordatorio = Recordatorio.valueOf(getString(getColumnIndexOrThrow(COL_RECORDATORIO))),
+        latitud = decimalONulo(COL_LATITUD),
+        longitud = decimalONulo(COL_LONGITUD),
     )
+
+    private fun Cursor.decimalONulo(columna: String): Double? {
+        val indice = getColumnIndexOrThrow(columna)
+        return if (isNull(indice)) null else getDouble(indice)
+    }
 
     companion object {
         private val FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm")

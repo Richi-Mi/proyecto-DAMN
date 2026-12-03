@@ -22,6 +22,8 @@ import com.richi_mc.proyectodamn.ui.enSegundoPlano
 import com.richi_mc.proyectodamn.ui.enSegundoPlanoTipos
 import com.richi_mc.proyectodamn.ui.formato
 import com.richi_mc.proyectodamn.ui.formatoCorto
+import com.richi_mc.proyectodamn.ui.mapa.elegirUbicacion
+import com.richi_mc.proyectodamn.ui.mapa.escucharUbicacion
 import com.richi_mc.proyectodamn.ui.nombreDeContacto
 import java.time.LocalDate
 import java.time.LocalTime
@@ -34,6 +36,14 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
 
     /** Nombre de la categoría marcada; se conserva al rotar o al volver a esta pantalla. */
     private var categoria: String? = null
+
+    /**
+     * Coordenadas elegidas en el mapa y la dirección que se escribió con ellas. Si el usuario
+     * cambia el texto de la ubicación a mano, las coordenadas ya no corresponden y se descartan.
+     */
+    private var latitud: Double? = null
+    private var longitud: Double? = null
+    private var direccionMapa: String? = null
 
     /** Se asigna en onViewCreated; recibe el nombre del contacto elegido. */
     private var alElegirContacto: (String) -> Unit = {}
@@ -52,6 +62,11 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
             fecha = savedInstanceState.getString(CLAVE_FECHA)?.let(LocalDate::parse)
             hora = savedInstanceState.getString(CLAVE_HORA)?.let(LocalTime::parse)
             categoria = savedInstanceState.getString(CLAVE_CATEGORIA)
+            if (savedInstanceState.containsKey(CLAVE_LATITUD)) {
+                latitud = savedInstanceState.getDouble(CLAVE_LATITUD)
+                longitud = savedInstanceState.getDouble(CLAVE_LONGITUD)
+                direccionMapa = savedInstanceState.getString(CLAVE_DIRECCION_MAPA)
+            }
         }
     }
 
@@ -60,6 +75,13 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
         outState.putString(CLAVE_FECHA, fecha?.toString())
         outState.putString(CLAVE_HORA, hora?.toString())
         outState.putString(CLAVE_CATEGORIA, categoria)
+        val lat = latitud
+        val lng = longitud
+        if (lat != null && lng != null) {
+            outState.putDouble(CLAVE_LATITUD, lat)
+            outState.putDouble(CLAVE_LONGITUD, lng)
+            outState.putString(CLAVE_DIRECCION_MAPA, direccionMapa)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -108,8 +130,22 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
         binding.botonContacto.setOnClickListener(abrirContactos)
         binding.campoContacto.setOnClickListener(abrirContactos)
 
+        escucharUbicacion { direccion, lat, lng ->
+            latitud = lat
+            longitud = lng
+            direccionMapa = direccion
+            binding.campoUbicacion.setText(direccion)
+        }
         binding.botonMapa.setOnClickListener {
-            Snackbar.make(binding.root, R.string.mapa_proximamente, Snackbar.LENGTH_SHORT).show()
+            elegirUbicacion(latitud, longitud, binding.campoUbicacion.text?.toString().orEmpty())
+        }
+        // Al restaurar el estado el texto vuelve igual y las coordenadas se conservan.
+        binding.campoUbicacion.doAfterTextChanged { texto ->
+            if (texto?.toString() != direccionMapa) {
+                latitud = null
+                longitud = null
+                direccionMapa = null
+            }
         }
 
         binding.campoDescripcion.doAfterTextChanged { binding.layoutDescripcion.error = null }
@@ -166,6 +202,8 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
             ubicacion = binding.campoUbicacion.text?.toString()?.trim().orEmpty(),
             contacto = binding.campoContacto.text?.toString()?.trim().orEmpty(),
             recordatorio = recordatorio,
+            latitud = latitud,
+            longitud = longitud,
         )
 
         binding.botonGuardar.isEnabled = false
@@ -185,5 +223,8 @@ class AnadirEventoFragment : Fragment(R.layout.fragment_anadir_evento) {
         const val CLAVE_FECHA = "fecha"
         const val CLAVE_HORA = "hora"
         const val CLAVE_CATEGORIA = "categoria"
+        const val CLAVE_LATITUD = "latitud"
+        const val CLAVE_LONGITUD = "longitud"
+        const val CLAVE_DIRECCION_MAPA = "direccion_mapa"
     }
 }

@@ -20,6 +20,9 @@ import com.richi_mc.proyectodamn.ui.elegirFecha
 import com.richi_mc.proyectodamn.ui.enSegundoPlano
 import com.richi_mc.proyectodamn.ui.enSegundoPlanoTipos
 import com.richi_mc.proyectodamn.ui.formatoCorto
+import com.richi_mc.proyectodamn.ui.mapa.elegirUbicacion
+import com.richi_mc.proyectodamn.ui.mapa.escucharUbicacion
+import com.richi_mc.proyectodamn.ui.mapa.verUbicacion
 import com.richi_mc.proyectodamn.ui.nombreDeContacto
 import java.text.Normalizer
 import java.time.LocalDate
@@ -40,6 +43,9 @@ class ConsultarFragment : Fragment(R.layout.fragment_consultar) {
 
     /** Se asigna al abrir el diálogo de modificar; recibe el nombre del contacto elegido. */
     private var alElegirContacto: (String) -> Unit = {}
+
+    /** Se asigna al abrir el diálogo de modificar; recibe la ubicación elegida en el mapa. */
+    private var alElegirUbicacion: (String, Double, Double) -> Unit = { _, _, _ -> }
 
     private val selectorContacto = registerForActivityResult(ActivityResultContracts.PickContact()) { uri ->
         uri?.let(::nombreDeContacto)?.let { alElegirContacto(it) }
@@ -73,7 +79,9 @@ class ConsultarFragment : Fragment(R.layout.fragment_consultar) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentConsultarBinding.bind(view)
         this.binding = binding
-        binding.listaResultados.adapter = EventoConsultaAdapter(::mostrarDialogoModificar)
+        binding.listaResultados.adapter =
+            EventoConsultaAdapter(alEditar = ::mostrarDialogoModificar, alVerMapa = ::verUbicacion)
+        escucharUbicacion { direccion, latitud, longitud -> alElegirUbicacion(direccion, latitud, longitud) }
 
         if (savedInstanceState == null) llenarFiltrosPorDefecto(binding)
         mostrarFechas(binding)
@@ -253,8 +261,25 @@ class ConsultarFragment : Fragment(R.layout.fragment_consultar) {
         }
         dialogoBinding.campoContacto.setOnClickListener { abrirContactos() }
         dialogoBinding.layoutContacto.setEndIconOnClickListener { abrirContactos() }
+        // Las coordenadas guardadas valen mientras el texto siga siendo el que se eligió en el mapa.
+        var latitud = evento.latitud
+        var longitud = evento.longitud
+        var direccionMapa: String? = evento.ubicacion.takeIf { latitud != null && longitud != null }
+        alElegirUbicacion = { direccion, lat, lng ->
+            latitud = lat
+            longitud = lng
+            direccionMapa = direccion
+            dialogoBinding.campoUbicacion.setText(direccion)
+        }
+        dialogoBinding.campoUbicacion.doAfterTextChanged { texto ->
+            if (texto?.toString() != direccionMapa) {
+                latitud = null
+                longitud = null
+                direccionMapa = null
+            }
+        }
         dialogoBinding.layoutUbicacion.setEndIconOnClickListener {
-            Toast.makeText(requireContext(), R.string.mapa_proximamente, Toast.LENGTH_SHORT).show()
+            elegirUbicacion(latitud, longitud, dialogoBinding.campoUbicacion.text?.toString().orEmpty())
         }
 
         val dialogo = MaterialAlertDialogBuilder(requireContext())
@@ -270,6 +295,8 @@ class ConsultarFragment : Fragment(R.layout.fragment_consultar) {
                     },
                     contacto = dialogoBinding.campoContacto.text?.toString()?.trim().orEmpty(),
                     ubicacion = dialogoBinding.campoUbicacion.text?.toString()?.trim().orEmpty(),
+                    latitud = latitud,
+                    longitud = longitud,
                 )
                 enSegundoPlano({ actualizar(actualizado) }) {
                     binding?.let { avisar(it, R.string.evento_actualizado) }

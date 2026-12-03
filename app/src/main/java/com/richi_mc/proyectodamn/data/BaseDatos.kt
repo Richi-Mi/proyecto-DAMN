@@ -32,7 +32,9 @@ class BaseDatos private constructor(context: Context) : SQLiteOpenHelper(context
                 $COL_ESTATUS TEXT NOT NULL,
                 $COL_UBICACION TEXT NOT NULL DEFAULT '',
                 $COL_CONTACTO TEXT NOT NULL DEFAULT '',
-                $COL_RECORDATORIO TEXT NOT NULL
+                $COL_RECORDATORIO TEXT NOT NULL,
+                $COL_LATITUD REAL,
+                $COL_LONGITUD REAL
             )
             """.trimIndent()
         )
@@ -43,6 +45,11 @@ class BaseDatos private constructor(context: Context) : SQLiteOpenHelper(context
     override fun onUpgrade(db: SQLiteDatabase, versionAnterior: Int, versionNueva: Int) {
         // Versión 2: tipos de evento administrables desde Configuración.
         if (versionAnterior < 2) crearTablaTipos(db)
+        // Versión 3: coordenadas de la ubicación elegida en el mapa (NULL si se escribió a mano).
+        if (versionAnterior < 3) {
+            db.execSQL("ALTER TABLE $TABLA_EVENTOS ADD COLUMN $COL_LATITUD REAL")
+            db.execSQL("ALTER TABLE $TABLA_EVENTOS ADD COLUMN $COL_LONGITUD REAL")
+        }
     }
 
     private fun crearTablaTipos(db: SQLiteDatabase) {
@@ -70,7 +77,7 @@ class BaseDatos private constructor(context: Context) : SQLiteOpenHelper(context
 
     companion object {
         const val NOMBRE = "organizador.db"
-        const val VERSION = 2
+        const val VERSION = 3
 
         const val TABLA_EVENTOS = "eventos"
         const val COL_ID = "id"
@@ -82,6 +89,8 @@ class BaseDatos private constructor(context: Context) : SQLiteOpenHelper(context
         const val COL_UBICACION = "ubicacion"
         const val COL_CONTACTO = "contacto"
         const val COL_RECORDATORIO = "recordatorio"
+        const val COL_LATITUD = "latitud"
+        const val COL_LONGITUD = "longitud"
 
         const val TABLA_TIPOS = "tipos_evento"
         const val COL_NOMBRE = "nombre"

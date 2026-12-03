@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Diálogo que ocupa toda la pantalla (selector de ubicación en el mapa). -->
+    <style name="Organizador.DialogoPantallaCompleta" parent="Theme.ProyectoDAMN">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@color/md_surface</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+</resources>

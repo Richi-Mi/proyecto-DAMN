@@ -16,6 +16,9 @@ data class Evento(
     val ubicacion: String,
     val contacto: String,
     val recordatorio: Recordatorio,
+    /** Coordenadas elegidas en el mapa; null si la ubicación solo se escribió a mano. */
+    val latitud: Double? = null,
+    val longitud: Double? = null,
 )
 
 enum class Estatus(

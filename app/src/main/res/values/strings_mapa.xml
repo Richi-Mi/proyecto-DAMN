@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Selector de ubicación en el mapa (osmdroid / OpenStreetMap) -->
+    <string name="ayuda_ubicacion_mapa">Escribe la dirección o elígela en el mapa</string>
+    <string name="mapa_titulo_elegir">Elegir ubicación</string>
+    <string name="mapa_titulo_ver">Ubicación del evento</string>
+    <string name="mapa_buscar">Buscar dirección</string>
+    <string name="mapa_buscar_boton">Buscar en el mapa</string>
+    <string name="mapa_instrucciones">Toca el mapa para marcar el lugar del evento</string>
+    <string name="mapa_buscando">Buscando dirección…</string>
+    <string name="mapa_usar_ubicacion">Usar esta ubicación</string>
+    <string name="mapa_sin_resultados">No se encontró esa dirección</string>
+    <string name="mapa_ubicacion_no_encontrada">No se encontró la ubicación en el mapa</string>
+    <string name="mapa_descripcion">Mapa de OpenStreetMap</string>
+    <!-- Atribución obligatoria por la licencia de los datos de OpenStreetMap (ODbL). -->
+    <string name="mapa_atribucion" translatable="false">© OpenStreetMap contributors</string>
+</resources>

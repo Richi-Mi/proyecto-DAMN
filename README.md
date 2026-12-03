@@ -7,7 +7,7 @@ Autores: José Ricardo Mendoza Castañeda y Alan Gonzalez Lopez.
 
 ## Estado del proyecto
 
-**Rumbo a la entrega final.** Los eventos se guardan en SQLite; funcionan Añadir, Consultar (filtros, búsqueda, modificar y eliminar), el calendario con punto en los días con eventos, los tipos de evento en Configuración y las notificaciones de recordatorio. Falta el mapa y el respaldo en la nube (ver [Pendientes](#pendientes)).
+**Entrega final.** Todas las funciones del proyecto están implementadas: eventos guardados en SQLite, Añadir con mapa y contactos, Consultar (filtros, búsqueda, modificar y eliminar), calendario con punto en los días con eventos, tipos de evento en Configuración, notificaciones de recordatorio, y respaldo y restauración en Google Drive, Dropbox o el teléfono.
 
 | Revisión | Fecha | Alcance |
 |---|---|---|
@@ -70,7 +70,7 @@ Formulario para crear un evento:
 - **Fecha y hora**: campos que abrirán `DatePickerDialog` y `TimePickerDialog`.
 - **Descripción**: texto de hasta 200 caracteres.
 - **Estatus**: menú desplegable (Pendiente, Realizado, Aplazado).
-- **Ubicación**: campo con la dirección y botón *Seleccionar en el mapa*.
+- **Ubicación**: campo con la dirección y botón *Seleccionar en el mapa*, que abre un mapa de OpenStreetMap (osmdroid) para tocar el lugar o buscar una dirección; la dirección se llena sola y se guardan las coordenadas.
 - **Contacto**: campo y botón *Elegir de mis contactos* (agenda del celular).
 - **Recordatorio**: Al momento, 10 minutos antes, 1 día antes o Sin recordatorio.
 - Botón **Guardar evento**.
@@ -85,7 +85,7 @@ Formulario para crear un evento:
   - *Mes*: año y selector de mes.
   - *Año*: caja de texto numérica.
 - Botones **Consultar** y **Limpiar filtros**, y un buscador dentro de los resultados.
-- **Resultados** en tarjetas con categoría, estatus, fecha y hora, contacto, ubicación con botón *Ver mapa* y descripción.
+- **Resultados** en tarjetas con categoría, estatus, fecha y hora, contacto, ubicación con botón *Ver mapa* (muestra el lugar en el mapa; si la dirección se escribió a mano, la busca) y descripción.
 - El ícono de lápiz abre el diálogo **Modificar evento**: cambiar el estatus, el contacto o la ubicación, o eliminar el evento.
 
 `fragment_consultar.xml` · `item_evento_consulta.xml` · `dialog_modificar_evento.xml` · `ui/consultar/ConsultarFragment.kt`
@@ -96,17 +96,16 @@ Calendario mensual propio (cuadrícula de 6 semanas, con flechas para cambiar de
 `fragment_calendario.xml` · `item_dia_calendario.xml` · `bottom_sheet_detalle_evento.xml` · `ui/calendario/CalendarioFragment.kt` · `ui/calendario/Mes.kt`
 
 ### 4. Realizar respaldo
-- Elegir la plataforma: **Google Drive** o **Dropbox**.
-- Información del último respaldo y de lo que se va a respaldar.
-- Botón **Realizar respaldo**.
+- El respaldo es una copia de la base de datos completa (eventos y tipos de evento).
+- Se guarda con el selector de archivos de Android, donde aparecen **Google Drive**, **Dropbox** (si sus apps están instaladas) y el almacenamiento del teléfono.
+- Muestra el último respaldo hecho y lo que se va a respaldar.
 
-`fragment_respaldo.xml` · `ui/respaldo/RespaldoFragment.kt`
+`fragment_respaldo.xml` · `ui/respaldo/RespaldoFragment.kt` · `data/Respaldos.kt`
 
 ### 5. Restaurar datos
-- Elegir la plataforma.
-- Lista de respaldos disponibles con su fecha, número de eventos y tamaño.
-- Aviso de que se reemplazarán los eventos actuales.
-- Botón **Restaurar datos**.
+- Lista de los respaldos hechos en este teléfono con su fecha, número de eventos y tamaño.
+- Botón para **buscar un respaldo** en Drive, Dropbox o el teléfono (por ejemplo, uno hecho en otro celular).
+- Valida el archivo, pide confirmación (se reemplazan los eventos actuales) y vuelve a programar los recordatorios.
 
 `fragment_restaurar.xml` · `item_respaldo.xml` · `ui/restaurar/RestaurarFragment.kt`
 
@@ -125,26 +124,21 @@ No aparece en el menú. Al guardar o modificar un evento se programa una alarma 
 
 `notificaciones/Recordatorios.kt` · `ReceptorRecordatorio.kt` · `ReceptorArranque.kt`
 
-## Datos de ejemplo
-
-Los eventos y los tipos de evento ya están en la base de datos. Solo la pantalla Restaurar sigue leyendo respaldos de ejemplo de `model/DatosEjemplo.kt`.
-
 ## Estructura del código
 
 ```
 app/src/main/
 ├── java/com/richi_mc/proyectodamn/
 │   ├── MainActivity.kt          # Drawer, toolbar, barra inferior, navegación y permiso de notificaciones
-│   ├── data/                    # SQLite: BaseDatos, EventoRepositorio, TipoEventoRepositorio
+│   ├── data/                    # SQLite (BaseDatos, repositorios) y respaldos
 │   ├── notificaciones/          # Alarmas de recordatorio y receptores
 │   ├── model/
 │   │   ├── Evento.kt            # Evento + enums Estatus y Recordatorio
-│   │   ├── Respaldo.kt
-│   │   └── DatosEjemplo.kt      # Respaldos de ejemplo
+│   │   └── Respaldo.kt
 │   └── ui/
 │       ├── Formato.kt           # Formato de fechas (es-MX) y etiqueta de estatus
 │       ├── adapters/            # Adaptadores de RecyclerView
-│       ├── inicio/  anadir/  consultar/  calendario/
+│       ├── inicio/  anadir/  consultar/  calendario/  mapa/
 │       └── respaldo/  restaurar/  configuracion/  acerca/
 └── res/
     ├── layout/                  # Pantallas, tarjetas, diálogos y notificación
@@ -158,7 +152,7 @@ app/src/main/
 Detalles importantes:
 - Los **ids de los menús** son iguales a los ids de los destinos de `nav_graph.xml`. Así es como `NavigationUI` sabe a qué pantalla ir. Si se agrega una pantalla, hay que usar el mismo id en los dos lugares.
 - Todas las pantallas usan **ViewBinding** y están en **XML** (no Jetpack Compose).
-- Los textos están en `res/values/strings.xml` y en `strings_notificaciones.xml`, `strings_calendario.xml` y `strings_tipos.xml`. Las listas de categorías, estatus y meses están en `res/values/arrays.xml`.
+- Los textos están en `res/values/strings.xml` y en `strings_notificaciones.xml`, `strings_calendario.xml`, `strings_tipos.xml`, `strings_mapa.xml` y `strings_respaldo.xml`. Las listas de categorías, estatus y meses están en `res/values/arrays.xml`.
 
 ## Tecnologías
 
@@ -166,8 +160,8 @@ Detalles importantes:
 - Material Components 1.13 (Material 3) con paleta propia y modo oscuro.
 - AndroidX Navigation 2.10 (fragments + `NavigationUI`).
 - RecyclerView, ViewBinding, `java.time`.
+- osmdroid 6.1 (mapas de OpenStreetMap), AlarmManager y Storage Access Framework.
 
 ## Pendientes
 
-- Elegir la ubicación en un mapa (Google Maps u otro) y conectar los botones *Ver mapa*.
-- Respaldo y restauración en Google Drive o Dropbox.
+- Probar todo en un dispositivo o emulador y tomar las capturas para la entrega.

@@ -68,12 +68,10 @@
     <string name="placeholder_fecha">dd/mm/aaaa</string>
     <string name="placeholder_hora">--:-- --</string>
     <string name="ayuda_descripcion">Una breve descripción del evento</string>
-    <string name="ayuda_ubicacion">Escribe la dirección del lugar (el mapa estará disponible pronto)</string>
     <string name="ayuda_contacto">Se elige de la lista de contactos del celular</string>
     <string name="seleccionar_en_mapa">Seleccionar en el mapa</string>
     <string name="elegir_contacto">Elegir de mis contactos</string>
     <string name="guardar">Guardar evento</string>
-    <string name="mapa_proximamente">La selección en el mapa estará disponible pronto</string>
     <string name="sin_app_contactos">No se encontró una app de contactos</string>
     <string name="error_descripcion">Escribe una descripción</string>
     <string name="error_fecha">Elige la fecha</string>
@@ -122,23 +120,15 @@
     <string name="cerrar">Cerrar</string>
 
     <!-- Respaldo y restauración -->
-    <string name="plataforma">Plataforma</string>
     <string name="google_drive">Google Drive</string>
     <string name="dropbox">Dropbox</string>
-    <string name="respaldo_intro">Guarda una copia de todos los eventos del organizador en la nube.</string>
     <string name="respaldo_ultimo">Último respaldo</string>
-    <string name="respaldo_ultimo_ejemplo">Google Drive · 25/10/2026, 18:40</string>
     <string name="respaldo_contenido">Se respaldará</string>
-    <string name="respaldo_contenido_eventos">7 eventos</string>
-    <string name="respaldo_contenido_tipos">5 tipos de evento</string>
-    <string name="respaldo_contenido_config">Configuración de recordatorios</string>
     <string name="realizar_respaldo">Realizar respaldo</string>
-    <string name="respaldo_nota">Se te pedirá iniciar sesión en la plataforma elegida.</string>
     <string name="restaurar_intro">Recupera los eventos guardados en un respaldo anterior.</string>
     <string name="restaurar_disponibles">Respaldos disponibles</string>
     <string name="restaurar_aviso">Al restaurar se reemplazarán los eventos que tienes actualmente en el celular.</string>
     <string name="restaurar">Restaurar datos</string>
-    <string name="respaldo_detalle">%1$d eventos · %2$s</string>
 
     <!-- Configuración -->
     <string name="config_tipos_titulo">Tipos de evento</string>

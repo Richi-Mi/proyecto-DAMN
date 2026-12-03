@@ -1,10 +1,15 @@
 package com.richi_mc.proyectodamn
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavController
@@ -14,11 +19,16 @@ import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.richi_mc.proyectodamn.databinding.ActivityMainBinding
+import com.richi_mc.proyectodamn.notificaciones.Recordatorios
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var navController: NavController
     private lateinit var appBarConfiguration: AppBarConfiguration
+
+    // Si el usuario lo niega, los recordatorios simplemente no se muestran.
+    private val pedirPermisoNotificaciones =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +72,19 @@ class MainActivity : AppCompatActivity() {
         // "Salir" no es un destino del grafo: cierra la app.
         binding.navView.menu.findItem(R.id.salir).setOnMenuItemClickListener { finish(); true }
         binding.bottomNav.menu.findItem(R.id.salir).setOnMenuItemClickListener { finish(); true }
+
+        Recordatorios.crearCanal(this)
+        if (savedInstanceState == null) pedirPermisoNotificacionesSiFalta()
+    }
+
+    /** Desde Android 13 las notificaciones requieren permiso en tiempo de ejecución. */
+    private fun pedirPermisoNotificacionesSiFalta() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirPermisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean =

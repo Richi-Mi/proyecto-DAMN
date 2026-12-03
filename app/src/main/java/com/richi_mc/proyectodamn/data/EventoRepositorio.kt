@@ -1,5 +1,6 @@
 package com.richi_mc.proyectodamn.data
 
+import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -16,30 +17,46 @@ import com.richi_mc.proyectodamn.data.BaseDatos.Companion.TABLA_EVENTOS
 import com.richi_mc.proyectodamn.model.Estatus
 import com.richi_mc.proyectodamn.model.Evento
 import com.richi_mc.proyectodamn.model.Recordatorio
+import com.richi_mc.proyectodamn.notificaciones.Recordatorios
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 /**
  * Acceso a los eventos guardados en SQLite. Las funciones son bloqueantes:
- * llamarlas fuera del hilo principal (ver `ui/Hilos.kt`).
+ * llamarlas fuera del hilo principal (ver `enSegundoPlano` en `ui/Dialogos.kt`).
+ * Al insertar, actualizar o eliminar también se programa o cancela el recordatorio del evento.
  */
 class EventoRepositorio private constructor(context: Context) {
 
-    private val baseDatos = BaseDatos(context.applicationContext)
+    private val contexto = context.applicationContext
+    private val baseDatos = BaseDatos(contexto)
 
-    fun insertar(evento: Evento): Long =
-        baseDatos.writableDatabase.insertOrThrow(TABLA_EVENTOS, null, evento.aValores())
+    fun insertar(evento: Evento): Long {
+        val id = baseDatos.writableDatabase.insertOrThrow(TABLA_EVENTOS, null, evento.aValores())
+        Recordatorios.programar(contexto, evento.copy(id = id))
+        return id
+    }
 
     fun actualizar(evento: Evento) {
         baseDatos.writableDatabase.update(
             TABLA_EVENTOS, evento.aValores(), "$COL_ID = ?", arrayOf(evento.id.toString())
         )
+        Recordatorios.programar(contexto, evento)
     }
 
     fun eliminar(id: Long) {
         baseDatos.writableDatabase.delete(TABLA_EVENTOS, "$COL_ID = ?", arrayOf(id.toString()))
+        Recordatorios.cancelar(contexto, id)
     }
+
+    /** Evento con ese [id], o null si ya no existe. */
+    fun obtener(id: Long): Evento? =
+        buscar("$COL_ID = ?", arrayOf(id.toString())).firstOrNull()
+
+    /** Eventos de [fecha] en adelante, ordenados por fecha y hora. */
+    fun eventosDesde(fecha: LocalDate): List<Evento> =
+        buscar("$COL_FECHA >= ?", arrayOf(fecha.toString()))
 
     fun eventosDelDia(fecha: LocalDate): List<Evento> = consultar(null, fecha, fecha)
 
@@ -56,14 +73,12 @@ class EventoRepositorio private constructor(context: Context) {
             condiciones += "$COL_CATEGORIA = ?"
             argumentos += categoria
         }
+        return buscar(condiciones.joinToString(" AND "), argumentos.toTypedArray())
+    }
+
+    private fun buscar(seleccion: String, argumentos: Array<String>): List<Evento> {
         baseDatos.readableDatabase.query(
-            TABLA_EVENTOS,
-            null,
-            condiciones.joinToString(" AND "),
-            argumentos.toTypedArray(),
-            null,
-            null,
-            "$COL_FECHA, $COL_HORA",
+            TABLA_EVENTOS, null, seleccion, argumentos, null, null, "$COL_FECHA, $COL_HORA",
         ).use { cursor ->
             val eventos = ArrayList<Evento>(cursor.count)
             while (cursor.moveToNext()) eventos += cursor.aEvento()
@@ -97,6 +112,8 @@ class EventoRepositorio private constructor(context: Context) {
     companion object {
         private val FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm")
 
+        // Solo guarda el contexto de la aplicación, que vive lo mismo que el proceso.
+        @SuppressLint("StaticFieldLeak")
         @Volatile
         private var instancia: EventoRepositorio? = null
 

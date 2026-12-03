@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canal de notificaciones -->
+    <string name="canal_recordatorios_nombre">Recordatorios de eventos</string>
+    <string name="canal_recordatorios_descripcion">Avisos de los eventos según el recordatorio elegido</string>
+
+    <!-- Notificación de recordatorio -->
+    <string name="notificacion_titulo_al_momento">%1$s: es ahora</string>
+    <string name="notificacion_titulo_diez_minutos">%1$s en 10 minutos</string>
+    <string name="notificacion_titulo_un_dia">%1$s mañana</string>
+    <string name="notificacion_fecha_hora">%1$s · %2$s</string>
+    <string name="notificacion_contacto">Con: %1$s</string>
+    <string name="notificacion_estatus">%1$s · %2$s</string>
+</resources>

@@ -18,10 +18,66 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp">
 
-            <CalendarView
-                android:id="@+id/calendario"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <!-- Encabezado: mes anterior, mes mostrado y mes siguiente -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/boton_mes_anterior"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/calendario_mes_anterior"
+                        android:src="@drawable/ic_chevron_left" />
+
+                    <TextView
+                        android:id="@+id/titulo_mes"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        tools:text="Diciembre de 2026" />
+
+                    <ImageButton
+                        android:id="@+id/boton_mes_siguiente"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/calendario_mes_siguiente"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+
+                <!-- Iniciales de los días de la semana; se llenan en CalendarioFragment -->
+                <LinearLayout
+                    android:id="@+id/dias_semana"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal" />
+
+                <!-- Cuadrícula de 6 semanas (42 días) -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/cuadricula"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                    app:spanCount="7"
+                    tools:itemCount="42"
+                    tools:listitem="@layout/item_dia_calendario" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView

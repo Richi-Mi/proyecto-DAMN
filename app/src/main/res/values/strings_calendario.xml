@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cuadrícula mensual del calendario -->
+    <string name="calendario_mes_anterior">Mes anterior</string>
+    <string name="calendario_mes_siguiente">Mes siguiente</string>
+    <string name="calendario_hoy">hoy</string>
+    <string name="calendario_tiene_eventos">tiene eventos</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Celda de la cuadrícula del calendario: número del día y punto si tiene eventos -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:foreground="?attr/selectableItemBackgroundBorderless"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/numero"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        tools:background="@drawable/bg_dia_seleccionado"
+        tools:text="27"
+        tools:textColor="@color/md_on_primary" />
+
+    <View
+        android:id="@+id/punto"
+        android:layout_width="5dp"
+        android:layout_height="5dp"
+        android:layout_marginTop="3dp"
+        android:background="@drawable/bg_circulo"
+        android:backgroundTint="@color/md_primary"
+        android:importantForAccessibility="no" />
+</LinearLayout>

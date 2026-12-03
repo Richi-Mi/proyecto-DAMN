@@ -14,8 +14,7 @@ import com.richi_mc.proyectodamn.R
  * Usar siempre [obtener]: una sola instancia en toda la app para que todos los repositorios
  * compartan la misma conexión.
  */
-// TODO(integración): volver privado el constructor cuando EventoRepositorio use BaseDatos.obtener().
-class BaseDatos(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VERSION) {
+class BaseDatos private constructor(context: Context) : SQLiteOpenHelper(context, NOMBRE, null, VERSION) {
 
     /** Nombres de los tipos por defecto; se leen una vez para no guardar el Context (instancia única). */
     private val tiposPorDefecto: Array<String> =

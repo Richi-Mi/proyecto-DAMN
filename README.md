@@ -7,14 +7,12 @@ Autores: José Ricardo Mendoza Castañeda y Alan Gonzalez Lopez.
 
 ## Estado del proyecto
 
-**Primer avance: interfaces.** Ya están todas las pantallas que pide el proyecto, con el menú hamburguesa, la barra de navegación inferior y datos de ejemplo en Inicio, Consultas y Calendario.
-
-Todavía no hay funcionalidad real. No se guarda nada y los botones de guardar, consultar, mapa, contactos, respaldo y restauración no hacen nada todavía (ver [Pendientes](#pendientes)).
+**Rumbo a la entrega final.** Los eventos se guardan en SQLite; funcionan Añadir, Consultar (filtros, búsqueda, modificar y eliminar), el calendario con punto en los días con eventos, los tipos de evento en Configuración y las notificaciones de recordatorio. Falta el mapa y el respaldo en la nube (ver [Pendientes](#pendientes)).
 
 | Revisión | Fecha | Alcance |
 |---|---|---|
 | Primer avance | Miércoles 4 de noviembre | Todas las pantallas, menú hamburguesa y datos de ejemplo |
-| Segunda revisión | Miércoles 18 de noviembre | — |
+| Segunda revisión | Miércoles 18 de noviembre | SQLite, fechas y horas, contactos, consultas, modificar y eliminar |
 | Entrega final | Miércoles 9 de diciembre | Código fuente, APK y capturas en Teams |
 
 ## Requisitos
@@ -93,11 +91,9 @@ Formulario para crear un evento:
 `fragment_consultar.xml` · `item_evento_consulta.xml` · `dialog_modificar_evento.xml` · `ui/consultar/ConsultarFragment.kt`
 
 ### 3. Mostrar calendario
-Calendario mensual. Al elegir un día aparecen debajo sus eventos, y al tocar uno se abre una **hoja inferior** con el detalle completo: fecha, hora, contacto, ubicación, recordatorio y botón *Ver mapa*.
+Calendario mensual propio (cuadrícula de 6 semanas, con flechas para cambiar de mes) que marca con un **punto** los días que tienen eventos. Al elegir un día aparecen debajo sus eventos, y al tocar uno se abre una **hoja inferior** con el detalle completo: fecha, hora, contacto, ubicación, recordatorio y botón *Ver mapa*.
 
-`fragment_calendario.xml` · `bottom_sheet_detalle_evento.xml` · `ui/calendario/CalendarioFragment.kt`
-
-> Se usa el `CalendarView` nativo, que no puede marcar los días con un punto. El proyecto pide ese distintivo, así que el calendario se tendrá que cambiar cuando se agregue la funcionalidad.
+`fragment_calendario.xml` · `item_dia_calendario.xml` · `bottom_sheet_detalle_evento.xml` · `ui/calendario/CalendarioFragment.kt` · `ui/calendario/Mes.kt`
 
 ### 4. Realizar respaldo
 - Elegir la plataforma: **Google Drive** o **Dropbox**.
@@ -115,7 +111,7 @@ Calendario mensual. Al elegir un día aparecen debajo sus eventos, y al tocar un
 `fragment_restaurar.xml` · `item_respaldo.xml` · `ui/restaurar/RestaurarFragment.kt`
 
 ### 6. Configuración
-Administración de los **tipos de evento**: lista de los tipos (por defecto Reunión, Entrega de proyecto, Práctica, Examen y Otro) con botón para eliminar, campo para agregar uno nuevo y opción para restablecer los tipos por defecto.
+Administración de los **tipos de evento**: lista de los tipos (por defecto Reunión, Entrega de proyecto, Práctica, Examen y Otro) con botón para eliminar, campo para agregar uno nuevo y opción para restablecer los tipos por defecto. Se guardan en la tabla `tipos_evento` y son las categorías que aparecen en Añadir y en el filtro de Consultar. Eliminar un tipo no borra los eventos que ya lo usan.
 
 `fragment_configuracion.xml` · `item_tipo_evento.xml` · `ui/configuracion/ConfiguracionFragment.kt`
 
@@ -125,24 +121,26 @@ Nombre y versión de la app, descripción y datos del autor, la escuela y la mat
 `fragment_acerca_de.xml` · `ui/acerca/AcercaDeFragment.kt`
 
 ### Notificación
-No aparece en el menú. Ya está el diseño personalizado de la notificación (`notification_evento.xml`, para `RemoteViews`), con una imagen y todos los datos del evento. Falta programarla.
+No aparece en el menú. Al guardar o modificar un evento se programa una alarma exacta (`AlarmManager`) según su recordatorio: al momento, 10 minutos antes o 1 día antes. La notificación usa el diseño personalizado `notification_evento.xml` (`RemoteViews`) con los datos del evento. Si el evento se elimina o se marca como realizado, la alarma se cancela, y las alarmas se vuelven a programar al reiniciar el teléfono. En Android 13 o superior la app pide el permiso de notificaciones al abrirse.
+
+`notificaciones/Recordatorios.kt` · `ReceptorRecordatorio.kt` · `ReceptorArranque.kt`
 
 ## Datos de ejemplo
 
-Mientras no haya base de datos, todas las pantallas leen de `model/DatosEjemplo.kt`. Ahí hay 7 eventos de distintas categorías y estatus, más 3 respaldos.
-
-Las fechas se calculan **a partir del día de hoy**: un evento de hace 3 días y los demás entre hoy y dentro de 4 días. Así, Inicio siempre muestra eventos de los próximos 5 días sin importar cuándo se abra la app.
+Los eventos y los tipos de evento ya están en la base de datos. Solo la pantalla Restaurar sigue leyendo respaldos de ejemplo de `model/DatosEjemplo.kt`.
 
 ## Estructura del código
 
 ```
 app/src/main/
 ├── java/com/richi_mc/proyectodamn/
-│   ├── MainActivity.kt          # Drawer, toolbar, barra inferior y navegación
+│   ├── MainActivity.kt          # Drawer, toolbar, barra inferior, navegación y permiso de notificaciones
+│   ├── data/                    # SQLite: BaseDatos, EventoRepositorio, TipoEventoRepositorio
+│   ├── notificaciones/          # Alarmas de recordatorio y receptores
 │   ├── model/
 │   │   ├── Evento.kt            # Evento + enums Estatus y Recordatorio
 │   │   ├── Respaldo.kt
-│   │   └── DatosEjemplo.kt      # Datos fijos para las pantallas
+│   │   └── DatosEjemplo.kt      # Respaldos de ejemplo
 │   └── ui/
 │       ├── Formato.kt           # Formato de fechas (es-MX) y etiqueta de estatus
 │       ├── adapters/            # Adaptadores de RecyclerView
@@ -160,7 +158,7 @@ app/src/main/
 Detalles importantes:
 - Los **ids de los menús** son iguales a los ids de los destinos de `nav_graph.xml`. Así es como `NavigationUI` sabe a qué pantalla ir. Si se agrega una pantalla, hay que usar el mismo id en los dos lugares.
 - Todas las pantallas usan **ViewBinding** y están en **XML** (no Jetpack Compose).
-- Todos los textos están en `res/values/strings.xml`. Las listas de categorías, estatus y meses están en `res/values/arrays.xml`.
+- Los textos están en `res/values/strings.xml` y en `strings_notificaciones.xml`, `strings_calendario.xml` y `strings_tipos.xml`. Las listas de categorías, estatus y meses están en `res/values/arrays.xml`.
 
 ## Tecnologías
 
@@ -171,12 +169,5 @@ Detalles importantes:
 
 ## Pendientes
 
-- Guardar los eventos en una base de datos local (SQLite) o en un servidor (MySQL).
-- Conectar `DatePickerDialog` y `TimePickerDialog` en fechas y horas.
-- Elegir la ubicación en un mapa (Google Maps u otro) y mostrar la dirección completa.
-- Elegir el contacto de la agenda del celular.
-- Hacer funcionar las consultas y filtros, y la modificación y eliminación de eventos.
-- Calendario que marque con un punto los días que tienen eventos.
+- Elegir la ubicación en un mapa (Google Maps u otro) y conectar los botones *Ver mapa*.
 - Respaldo y restauración en Google Drive o Dropbox.
-- Agregar y eliminar tipos de evento en Configuración.
-- Programar las notificaciones según el recordatorio elegido.

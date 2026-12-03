@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter
 class EventoRepositorio private constructor(context: Context) {
 
     private val contexto = context.applicationContext
-    private val baseDatos = BaseDatos(contexto)
+    private val baseDatos = BaseDatos.obtener(contexto)
 
     fun insertar(evento: Evento): Long {
         val id = baseDatos.writableDatabase.insertOrThrow(TABLA_EVENTOS, null, evento.aValores())
